@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1780845707209,
+    "name": "Клубничный Фламинго",
+    "price": 120,
+    "discountPrice": 90,
+    "image": "https://i.pinimg.com/originals/43/ff/a0/43ffa08d6d784dda7133f16b29b692b9.jpg",
+    "description": "Нежная клубничная глазурь с кондитерской посыпкой.",
+    "isDiscount": true
+  },
+  {
+    "id": 1780845707210,
+    "name": "Шоколадный Взрыв",
+    "price": 130,
+    "discountPrice": 130,
+    "image": "https://i.ytimg.com/vi/oh9Yr-beKoA/maxresdefault.jpg",
+    "description": "Бельгийский шоколад снаружи и шоколадный крем внутри.",
+    "isDiscount": false
+  },
+  {
+    "id": 1780845707211,
+    "name": "Лавандовые Облака",
+    "price": 150,
+    "discountPrice": 110,
+    "image": "https://i.pinimg.com/736x/e3/7c/71/e37c71037c445e610c44a2236700dab5.jpg",
+    "description": "Эстетичный пончик с натуральным экстрактом лаванды.",
+    "isDiscount": true
+  },
+  {
+    "id": 1780845707212,
+    "name": "Фисташковый Крем",
+    "price": 160,
+    "discountPrice": 160,
+    "image": "https://i.ytimg.com/vi/KQPHip6mpeM/maxresdefault.jpg",
+    "description": "Сытный пончик с начинкой из настоящей фисташковой пасты.",
+    "isDiscount": false
+  },
+  {
+    "id": 1780845707213,
+    "name": "Мятный Матча-Взрыв",
+    "price": 170,
+    "discountPrice": 170,
+    "image": "https://i.pinimg.com/736x/67/cd/80/67cd8021e6916466c1c03265c06ec261.jpg",
+    "description": "Освежающий пончик с глазурью из зеленого чая матча и начинкой из перечной мяты.",
+    "isDiscount": false
+  }
+]
