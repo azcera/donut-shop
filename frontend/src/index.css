@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Comfortaa';
+  src: url('./assets/fonts/Comfortaa-VariableFont_wght.ttf') format('ttf');
+  font-weight: 400;
+  font-style: normal;
+}
+
 /* Общие нежные пастельные стили и анимации */
 :root {
   /* Базовые пастельные фоны и текст */
