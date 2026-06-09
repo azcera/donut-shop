@@ -13,6 +13,8 @@ app.use(express.json());
 
 const DONUTS_FILE = path.join(__dirname, 'data', 'donuts.json');
 const USERS_FILE = path.join(__dirname, 'data', 'users.json');
+const FEATURES_FILE = path.join(__dirname, 'data', 'features.json');
+const REVIEWS_FILE = path.join(__dirname, 'data', 'reviews.json');
 
 // Вспомогательные функции для чтения/записи JSON файлов
 const readData = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -64,6 +66,16 @@ app.post('/api/login', (req, res) => {
   } else {
     res.status(401).json({ success: false, message: 'Неверное имя пользователя или пароль' });
   }
+});
+
+// --- API ОТЗЫВЫ ---
+app.get('/api/reviews', (req, res) => {
+  res.json(readData(REVIEWS_FILE));
+});
+
+// --- API ПЛЮСЫ ---
+app.get('/api/features', (req, res) => {
+  res.json(readData(FEATURES_FILE));
 });
 
 const PORT = 5000;

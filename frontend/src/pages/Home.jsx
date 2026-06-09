@@ -1,89 +1,49 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useCart } from '../context/CartContext'; // Импортируем корзину, чтобы кнопка работала
-import { useTheme } from '../context/ThemeContext'; // Укажите ваш правильный путь к контексту
+import { useCart } from '../context/CartContext';
+import { useTheme } from '../context/ThemeContext';
 
 const Home = () => {
   const { addToCart } = useCart();
   const [hitDonut, setHitDonut] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { theme } = useTheme(); // Получаем текущую тему ('light' или 'dark')
-  // Загружаем пончики из локальной БД при заходе на сайт
+  const { theme } = useTheme();
+  const API_DONUTS = `http://${process.env.REACT_APP_API_HOST}/api/donuts`;
+  const API_REVIEWS = `http://${process.env.REACT_APP_API_HOST}/api/reviews`;
+  const API_FEATURES = `http://${process.env.REACT_APP_API_HOST}/api/features`;
+
   useEffect(() => {
-    fetch('http://localhost:5000/api/donuts') // Изменили products на donuts
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.length > 0) {
-          // Ищем пончик, у которого флаг скидки равен true
-          const discounted = data.find((item) => item.isDiscount === true);
-          // Если нашли — берем его, если нет — первый попавшийся
-          setHitDonut(discounted || data[0]);
+    setLoading(true);
+
+    Promise.all([
+      fetch(API_DONUTS).then((res) => res.json()),
+      fetch(API_REVIEWS).then((res) => res.json()),
+      fetch(API_FEATURES).then((res) => res.json()),
+    ])
+      .then(([donutsData, reviewsData, featuresData]) => {
+        if (donutsData && donutsData.length > 0) {
+          const discounted = donutsData.find(
+            (item) => item.isDiscount === true,
+          );
+          setHitDonut(discounted || donutsData[0]);
         }
-        setLoading(false);
+        console.log(reviewsData);
+        setReviews(reviewsData);
+        setFeatures(featuresData);
       })
       .catch((err) => {
-        console.error('Ошибка загрузки данных из БД:', err);
+        console.error('Ошибка загрузки данных главной страницы:', err);
+      })
+      .finally(() => {
+        console.log(reviews);
         setLoading(false);
       });
   }, []);
 
-  // Статические данные для карточек преимуществ и отзывов
-  const features = [
-    {
-      icon: '✨',
-      title: 'Всегда свежие',
-      desc: 'Выпекаем пончики каждые 3 часа вручную кондитерами.',
-    },
-    {
-      icon: '🍓',
-      title: 'Натуральные вкусы',
-      desc: 'Используем настоящие лесные ягоды и бельгийский шоколад.',
-    },
-    {
-      icon: '🚀',
-      title: 'Быстрая доставка',
-      desc: 'Привезем еще горячими в течение 45 минут в любую точку.',
-    },
-  ];
-
-  const reviews = [
-    {
-      name: 'Анна К.',
-      role: 'Постоянный гость',
-      text: 'Пончики от "Золотого Колечка" — это что-то невероятное! Будто нежнейшее облако тает во рту.',
-      avatar: '👩‍🦰',
-    },
-    {
-      name: 'Михаил Т.',
-      role: 'Любитель сладкого',
-      text: 'Заказывал сет на день рождения в офис. Коллеги в полном восторге. Доставили точно в срок.',
-      avatar: '👨‍💻',
-    },
-    {
-      name: 'Елена В.',
-      role: 'Мама двоих детей',
-      text: 'Очень радует чистый натуральный состав. Детям беру шоколадные и банановые регулярно.',
-      avatar: '👩‍🍼',
-    },
-  ];
-
-  // Данные по умолчанию (заглушка на случай, если база данных пуста)
-  const defaultDonut = {
-    id: 'default-caramel',
-    name: 'Пончик «Золотая Карамель»',
-    description:
-      'Наш флагманский шедевр этого сезона. Воздушное дрожжевое тесто, начинка из тягучей соленой карамели, муссовое покрытие и россыпь золотой крошки.',
-    price: 149,
-    oldPrice: 210,
-    image: '🥯', // Используем эмодзи, если у вас нет картинок файлами
-  };
-
-  // Выбираем, какой товар отобразить (из БД или заглушку)
-  const currentHit = hitDonut || defaultDonut;
-
   return (
-    /* 1. Добавляем key={theme}, чтобы весь контейнер обновлял цвета CSS */
     <div className="home-container" key={theme}>
       <section className="hero-section">
         <motion.div
@@ -128,7 +88,6 @@ const Home = () => {
           </motion.div>
         </motion.div>
       </section>
-
       <section>
         <div className="section-header">
           <h2 className="section-title">Почему именно мы</h2>
@@ -140,7 +99,7 @@ const Home = () => {
         <div className="features-grid">
           {features.map((item, idx) => (
             <motion.div
-              key={`${theme}-${idx}`} /* 2. Обновляем key для карточек преимуществ */
+              key={`${theme}-${idx}`}
               className="feature-card"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -154,65 +113,69 @@ const Home = () => {
           ))}
         </div>
       </section>
-
-      {/* 3. Добавляем key={theme} для промо-баннера, у которого меняется фон */}
-      <motion.section
-        key={`banner-${theme}`}
-        className="promo-banner"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <div className="banner-left">
-          <div className="promo-badge">
-            {hitDonut ? '🔥 Хит из нашей печи' : '🔥 Хит сегодняшнего дня'}
-          </div>
-          <h2
-            className="section-title"
-            style={{ textAlign: 'left', margin: 0 }}
-          >
-            {currentHit.name}
-          </h2>
-          <p className="hero-desc">
-            {currentHit.description ||
-              'Нежное тесто, тающая глазурь и невероятный вкус в каждом кусочке. Попробуйте прямо сейчас!'}
-          </p>
-          <div className="price-tag">
-            {currentHit.isDiscount ? (
-              <>
-                <span className="current-price">
-                  {currentHit.discountPrice} ₽
-                </span>
-                <span className="old-price">{currentHit.price} ₽</span>
-              </>
-            ) : (
-              <span className="current-price">{currentHit.price} ₽</span>
-            )}
-          </div>
-
-          <button className="banner-btn" onClick={() => addToCart(currentHit)}>
-            Хочу попробовать!
-          </button>
-        </div>
-
-        <motion.div
-          className="banner-right"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 150, repeat: Infinity, ease: 'linear' }}
-          style={{ fontSize: '130px', userSelect: 'none' }}
+      {hitDonut ? (
+        <motion.section
+          key={`banner-${theme}`}
+          className="promo-banner"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
         >
-          {currentHit.image && currentHit.image.startsWith('http') ? (
-            <img
-              src={currentHit.image}
-              alt={currentHit.name}
-              style={{ width: '150px', height: '150px', objectFit: 'contain', borderRadius: '100%' }}
-            />
-          ) : (
-            currentHit.image || '🍩'
-          )}
-        </motion.div>
-      </motion.section>
+          <div className="banner-left">
+            <div className="promo-badge">
+              {hitDonut ? '🔥 Хит из нашей печи' : '🔥 Хит сегодняшнего дня'}
+            </div>
+            <h2
+              className="section-title"
+              style={{ textAlign: 'left', margin: 0 }}
+            >
+              {hitDonut.name}
+            </h2>
+            <p className="hero-desc">
+              {hitDonut.description ||
+                'Нежное тесто, тающая глазурь и невероятный вкус в каждом кусочке. Попробуйте прямо сейчас!'}
+            </p>
+            <div className="price-tag">
+              {hitDonut.isDiscount ? (
+                <>
+                  <span className="current-price">
+                    {hitDonut.discountPrice} ₽
+                  </span>
+                  <span className="old-price">{hitDonut.price} ₽</span>
+                </>
+              ) : (
+                <span className="current-price">{hitDonut.price} ₽</span>
+              )}
+            </div>
 
+            <button className="banner-btn" onClick={() => addToCart(hitDonut)}>
+              Хочу попробовать!
+            </button>
+          </div>
+
+          <motion.div
+            className="banner-right"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 150, repeat: Infinity, ease: 'linear' }}
+            style={{ fontSize: '130px', userSelect: 'none' }}
+          >
+            {hitDonut.image && hitDonut.image.startsWith('http') ? (
+              <img
+                src={hitDonut.image}
+                alt={hitDonut.name}
+                style={{
+                  width: '150px',
+                  height: '150px',
+                  objectFit: 'contain',
+                  borderRadius: '100%',
+                }}
+              />
+            ) : (
+              hitDonut.image || '🍩'
+            )}
+          </motion.div>
+        </motion.section>
+      ) : null}
       <section>
         <div className="section-header">
           <h2 className="section-title">Отзывы наших сладкоежек</h2>
@@ -223,7 +186,6 @@ const Home = () => {
         </div>
         <div className="reviews-grid">
           {reviews.map((rev, idx) => (
-            /* 4. Обновляем key для карточек отзывов */
             <div key={`${theme}-${idx}`} className="review-card">
               <p className="review-text">"{rev.text}"</p>
               <div className="review-user">

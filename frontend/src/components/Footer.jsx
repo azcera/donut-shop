@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
@@ -41,9 +40,9 @@ const Footer = () => {
           <div className="footer-col">
             <h4>Контакты</h4>
             <ul className="footer-list">
-              <li style={{ fontSize: '14px' }}>📍 ул. Пончиковая, д. 42</li>
-              <li style={{ fontSize: '14px' }}>📞 +7 (999) 123-45-67</li>
-              <li style={{ fontSize: '14px' }}>✉️ info@zolotoe-kolechko.ru</li>
+              <li>📍 ул. Пончиковая, д. 42</li>
+              <li>📞 +7 (999) 123-45-67</li>
+              <li>✉️ info@zolotoe-kolechko.ru</li>
             </ul>
           </div>
 

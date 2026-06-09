@@ -12,9 +12,6 @@ import Discounts from './pages/Discounts';
 import Home from './pages/Home';
 
 function AppContent() {
-  const { theme } = useTheme();
-
-  // Создаем состояние пользователя. Безопасно проверяем localStorage
   const [user, setUser] = useState(() => {
     try {
       const savedUser = localStorage.getItem('user');
@@ -48,16 +45,13 @@ function AppContent() {
   return (
     <Router>
       <div style={appStyles.wrapper}>
-        {/* Передаем user и setUser, чтобы Navbar знал, вошел ли пользователь */}
         <Navbar user={user} setUser={setUser} />
-
         <main style={appStyles.mainContent}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/discounts" element={<Discounts />} />
             <Route path="/cart" element={<Cart />} />
-            {/* Передаем setUser в компонент авторизации */}
             <Route path="/auth" element={<Auth setUser={setUser} />} />
             <Route path="/admin" element={<Admin user={user} />} />
           </Routes>

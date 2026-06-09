@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function Admin({ user }) {
   const [donuts, setDonuts] = useState([]);
@@ -11,23 +11,20 @@ export default function Admin({ user }) {
     description: '',
     isDiscount: false,
   });
+  const API_DONUTS = `http://${process.env.REACT_APP_API_HOST}/api/donuts`;
 
   useEffect(() => {
     loadDonuts();
   }, []);
-
-  const loadDonuts = () => {
-    fetch('http://localhost:5000/api/donuts')
+  const loadDonuts = async () => {
+    await fetch(API_DONUTS)
       .then((res) => res.json())
       .then((data) => setDonuts(data));
   };
 
   if (!user || !user.isAdmin) {
     return (
-      <h2
-        className="page-fade"
-        style={{ textAlign: 'center', marginTop: '50px', color: 'red' }}
-      >
+      <h2 className="page-fade-red">
         Доступ запрещен. Вы должны быть администратором.
       </h2>
     );
@@ -35,9 +32,8 @@ export default function Admin({ user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const url = form.id
-      ? `http://localhost:5000/api/donuts/${form.id}`
-      : 'http://localhost:5000/api/donuts';
+    let url = API_DONUTS;
+    if (form.id) url += form.id;
     const method = form.id ? 'PUT' : 'POST';
 
     await fetch(url, {
@@ -68,7 +64,7 @@ export default function Admin({ user }) {
 
   const handleDelete = async (id) => {
     if (window.confirm('Удалить этот пончик?')) {
-      await fetch(`http://localhost:5000/api/donuts/${id}`, {
+      await fetch(API_DONUTS + id, {
         method: 'DELETE',
       });
       loadDonuts();
@@ -79,29 +75,13 @@ export default function Admin({ user }) {
     <div className="page-fade" style={{ paddingBottom: '60px' }}>
       <h2 style={{ margin: '20px 0' }}>Панель администратора</h2>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          padding: '20px',
-          borderRadius: '15px',
-          border: '1px solid var(--border)',
-          display: 'grid',
-          gap: '15px',
-          marginBottom: '40px',
-        }}
-      >
+      <form onSubmit={handleSubmit} className="admin-form">
         <h3>{form.id ? 'Редактировать товар' : 'Добавить новый пончик'}</h3>
         <input
           type="text"
           placeholder="Название пончика"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          style={{
-            padding: '10px',
-            borderRadius: '8px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
         <input
@@ -109,11 +89,6 @@ export default function Admin({ user }) {
           placeholder="Обычная цена (руб)"
           value={form.price}
           onChange={(e) => setForm({ ...form, price: e.target.value })}
-          style={{
-            padding: '10px',
-            borderRadius: '8px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
         <input
@@ -121,33 +96,17 @@ export default function Admin({ user }) {
           placeholder="Ссылка на изображение URL"
           value={form.image}
           onChange={(e) => setForm({ ...form, image: e.target.value })}
-          style={{
-            padding: '10px',
-            borderRadius: '8px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
         <textarea
           placeholder="Описание вкуса"
           value={form.description}
+          style={{ resize: 'vertical' }}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          style={{
-            padding: '10px',
-            borderRadius: '8px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
 
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            cursor: 'pointer',
-          }}
-        >
+        <label>
           <input
             type="checkbox"
             checked={form.isDiscount}
@@ -164,11 +123,6 @@ export default function Admin({ user }) {
             onChange={(e) =>
               setForm({ ...form, discountPrice: e.target.value })
             }
-            style={{
-              padding: '10px',
-              borderRadius: '8px',
-              border: '1px solid var(--border)',
-            }}
             required
           />
         )}
@@ -181,34 +135,17 @@ export default function Admin({ user }) {
       <h3>Список пончиков в базе данных:</h3>
       <div style={{ marginTop: '20px' }}>
         {donuts.map((d) => (
-          <div
-            key={d.id}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '10px',
-              backgroundColor: 'var(--bg-card)',
-              marginBottom: '10px',
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-            }}
-          >
+          <div key={d.id} className="admin-donut-list">
             <span>
               {d.name} — <b>{d.isDiscount ? d.discountPrice : d.price} ₽</b>{' '}
               {d.isDiscount && '(Акция)'}
             </span>
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                className="btn"
-                style={{ padding: '5px 15px' }}
-                onClick={() => handleEdit(d)}
-              >
+              <button className="btn" onClick={() => handleEdit(d)}>
                 Редактировать
               </button>
               <button
                 className="btn btn-danger"
-                style={{ padding: '5px 15px' }}
                 onClick={() => handleDelete(d.id)}
               >
                 Удалить

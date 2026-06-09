@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar({ user, setUser }) {
   const navigate = useNavigate();
@@ -21,31 +21,12 @@ export default function Navbar({ user, setUser }) {
   };
 
   return (
-    <nav
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '20px 40px',
-        backgroundColor: 'var(--bg-card)',
-        borderBottom: '2px solid var(--border)',
-        transition: 'var(--transition)',
-      }}
-    >
-      <Link
-        to="/"
-        style={{
-          fontSize: '24px',
-          fontWeight: 'bold',
-          color: 'var(--accent)',
-          transition: 'var(--transition)', // Плавная смена цвета логотипа
-        }}
-      >
+    <nav className="navbar">
+      <Link to="/" className="navbar-logo">
         🍩 Золотое Колечко
       </Link>
 
-      <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-        {/* Добавили стиль menuLinkStyle для каждой стандартной ссылки */}
+      <div className="menu">
         <Link to="/catalog" style={menuLinkStyle}>
           Каталог
         </Link>
@@ -57,45 +38,24 @@ export default function Navbar({ user, setUser }) {
         </Link>
 
         {user?.isAdmin && (
-          <Link
-            to="/admin"
-            style={{
-              color: 'var(--accent)',
-              fontWeight: 'bold',
-              transition: 'var(--transition)',
-            }}
-          >
+          <Link to="/admin" className="admin-btn">
             Админка
           </Link>
         )}
 
         {user ? (
-          <button
-            onClick={handleLogout}
-            className="btn btn-danger"
-            style={{ padding: '5px 15px', transition: 'var(--transition)' }}
-          >
+          <button onClick={handleLogout} className="btn btn-danger">
             Выйти
           </button>
         ) : (
-          <Link
-            to="/auth"
-            className="btn"
-            style={{ padding: '5px 15px', transition: 'var(--transition)' }}
-          >
+          <Link to="/auth" className="btn">
             Войти
           </Link>
         )}
 
         <button
           onClick={toggleTheme}
-          style={{
-            background: 'none',
-            border: 'none',
-            fontSize: '20px',
-            cursor: 'pointer',
-            transition: 'transform 0.2s ease', // Лёгкая пастельная анимация при клике
-          }}
+          className='toggle-theme'
         >
           {theme === 'light' ? '🌙' : '☀️'}
         </button>

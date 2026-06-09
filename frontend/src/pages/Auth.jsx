@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Auth({ setUser }) {
@@ -9,7 +9,8 @@ export default function Auth({ setUser }) {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    const res = await fetch('http://localhost:5000/api/login', {
+    const API_LOGIN = `http://${process.env.REACT_APP_API_HOST}/api/login`;
+    const res = await fetch(API_LOGIN, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
@@ -27,37 +28,15 @@ export default function Auth({ setUser }) {
   };
 
   return (
-    <div
-      className="page-fade"
-      style={{
-        maxWidth: '400px',
-        margin: '80px auto',
-        padding: '30px',
-        backgroundColor: 'var(--bg-card)',
-        borderRadius: '20px',
-        border: '1px solid var(--border)',
-      }}
-    >
-      <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Авторизация</h2>
-      {error && (
-        <p style={{ color: 'red', textAlign: 'center', marginBottom: '10px' }}>
-          {error}
-        </p>
-      )}
-      <form
-        onSubmit={handleLogin}
-        style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}
-      >
+    <div className="page-fade auth-container">
+      <h2>Авторизация</h2>
+      {error && <p>{error}</p>}
+      <form onSubmit={handleLogin}>
         <input
           type="text"
           placeholder="Имя пользователя"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          style={{
-            padding: '10px',
-            borderRadius: '10px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
         <input
@@ -65,11 +44,6 @@ export default function Auth({ setUser }) {
           placeholder="Пароль"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={{
-            padding: '10px',
-            borderRadius: '10px',
-            border: '1px solid var(--border)',
-          }}
           required
         />
         <button type="submit" className="btn">
